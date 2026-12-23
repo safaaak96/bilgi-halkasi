@@ -150,7 +150,6 @@
   <script>
     const DURATION_SEC = 300;
     const SEEN_KEY = "bilgi_halkasi_seen_v1";
-    // Ğ kaldırıldı (28 harf)
     const ALPHABET = ["A","B","C","Ç","D","E","F","G","H","I","İ","J","K","L","M","N","O","Ö","P","R","S","Ş","T","U","Ü","V","Y","Z"];
     const BRANCHES = ["Tümü","Genel Kültür","Tarih","Coğrafya","Bilim","Teknoloji","Edebiyat","Sanat","Spor","Sinema","Müzik","Mitoloji"];
 
@@ -158,23 +157,33 @@
       { id:"a-1", l:"A", cat:"Coğrafya", q:"Türkiye'nin başkenti olan şehir.", a:["Ankara"] },
       { id:"a-2", l:"A", cat:"Tarih", q:"Anadolu'da başkentliğini Konya'nın yaptığı Türk devleti.", a:["Anadolu Selçuklu","Selçuklu"] },
       { id:"a-3", l:"A", cat:"Bilim", q:"Maddenin en küçük yapı taşı.", a:["Atom"] },
+      { id:"a-4", l:"A", cat:"Genel Kültür", q:"Bir ülkenin en yüksek hukuk metni.", a:["Anayasa"] },
+      { id:"a-5", l:"A", cat:"Edebiyat", q:"Yazarın kendi yaşamını anlattığı tür.", a:["Anı","Hatıra"] },
       { id:"b-1", l:"B", cat:"Teknoloji", q:"İnternet sitelerinin tutulduğu sunucu alanı.", a:["Barındırma","Hosting"] },
-      { id:"b-2", l:"B", cat:"Edebiyat", q:"Mehmet Akif Ersoy'un Safahat'ta yer alan ünlü şiiri.", a:["Bülbül"] },
-      { id:"b-3", l:"B", cat:"Spor", q:"Potaya top atarak oynanan takım sporu.", a:["Basketbol"] },
+      { id:"b-2", l:"B", cat:"Spor", q:"Potaya top atarak oynanan takım sporu.", a:["Basketbol"] },
+      { id:"b-3", l:"B", cat:"Edebiyat", q:"Mehmet Akif Ersoy'un Safahat'ta yer alan ünlü şiiri.", a:["Bülbül"] },
+      { id:"b-4", l:"B", cat:"Coğrafya", q:"İki kara parçasını ayıran dar su yolu.", a:["Boğaz"] },
+      { id:"b-5", l:"B", cat:"Bilim", q:"Canlıları inceleyen doğa bilimi.", a:["Biyoloji"] },
       { id:"c-1", l:"C", cat:"Genel Kültür", q:"Bir soruya verilen karşılık.", a:["Cevap"] },
       { id:"c-2", l:"C", cat:"Coğrafya", q:"Akdeniz ile Atlas Okyanusu'nu ayıran boğaz.", a:["Cebelitarık"] },
-      { id:"ç-1", l:"Ç", cat:"Genel Kültür", q:"Rize ile özdeşleşen sıcak içecek yaprağı.", a:["Çay"] },
-      { id:"ç-2", l:"Ç", cat:"Tarih", q:"1915'te deniz ve kara savaşlarının yaşandığı boğazımız.", a:["Çanakkale"] },
+      { id:"ç-1", l:"Ç", cat:"Tarih", q:"1915'te deniz ve kara savaşlarının yaşandığı boğazımız.", a:["Çanakkale"] },
+      { id:"ç-2", l:"Ç", cat:"Genel Kültür", q:"Rize ile özdeşleşen sıcak içecek yaprağı.", a:["Çay"] },
+      { id:"ç-3", l:"Ç", cat:"Sanat", q:"Dönen bir tabla üzerinde şekil veren alet.", a:["Çark"] },
       { id:"d-1", l:"D", cat:"Coğrafya", q:"Yeryüzündeki büyük tuzlu su kütlelerinin genel adı.", a:["Deniz"] },
-      { id:"d-2", l:"D", cat:"Genel Kültür", q:"Bir ülkenin en yüksek hukuk metni.", a:["Anayasa","Devlet anayasası"] },
+      { id:"d-2", l:"D", cat:"Bilim", q:"Güneş'e en yakın üçüncü gezegen.", a:["Dünya"] },
+      { id:"d-3", l:"D", cat:"Edebiyat", q:"Sahnede oynanmak üzere yazılan eser.", a:["Dram"] },
       { id:"e-1", l:"E", cat:"Teknoloji", q:"Elektronik postanın yaygın kısa adı.", a:["E-posta","Eposta"] },
-      { id:"e-2", l:"E", cat:"Edebiyat", q:"Sanatçının ortaya koyduğu kitap, tablo veya müzik parçası.", a:["Eser"] },
-      { id:"f-1", l:"F", cat:"Genel Kültür", q:"Geceleri gemilere yol gösteren kıyı kulesi.", a:["Fener"] },
-      { id:"f-2", l:"F", cat:"Bilim", q:"Madde, enerji ve hareketi inceleyen doğa bilimi.", a:["Fizik"] },
+      { id:"e-2", l:"E", cat:"Edebiyat", q:"Sanatçının ortaya koyduğu kitap veya sanat ürünü.", a:["Eser"] },
+      { id:"e-3", l:"E", cat:"Tarih", q:"Anadolu'nun en eski yerleşimlerinden biri olan antik kent.", a:["Efes"] },
+      { id:"f-1", l:"F", cat:"Bilim", q:"Madde, enerji ve hareketi inceleyen doğa bilimi.", a:["Fizik"] },
+      { id:"f-2", l:"F", cat:"Genel Kültür", q:"Geceleri gemilere yol gösteren kıyı kulesi.", a:["Fener"] },
+      { id:"f-3", l:"F", cat:"Sinema", q:"Hareketli görüntülerden oluşan sanat dalı.", a:["Film"] },
       { id:"g-1", l:"G", cat:"Bilim", q:"Isı ve ışık kaynağımız olan yıldız.", a:["Güneş"] },
       { id:"g-2", l:"G", cat:"Coğrafya", q:"Ege Bölgesi'nin önemli akarsularından biri.", a:["Gediz"] },
+      { id:"g-3", l:"G", cat:"Tarih", q:"Orhun Yazıtları'nı bırakan Türk devleti.", a:["Göktürk","Köktürk"] },
       { id:"h-1", l:"H", cat:"Coğrafya", q:"Dünyanın şeklini ve yerlerini gösteren belge.", a:["Harita"] },
       { id:"h-2", l:"H", cat:"Sinema", q:"Film veya romanda olayların akışı.", a:["Hikaye","Hikâye"] },
+      { id:"h-3", l:"H", cat:"Bilim", q:"En hafif ve evrende en bol bulunan gaz.", a:["Hidrojen"] },
       { id:"ı-1", l:"I", cat:"Bilim", q:"Karanlığı aydınlatan elektromanyetik dalga.", a:["Işık"] },
       { id:"ı-2", l:"I", cat:"Coğrafya", q:"Kurak toprağı verimli hale getirme düzenlemesi.", a:["Islah"] },
       { id:"i-1", l:"İ", cat:"Coğrafya", q:"Türkiye'nin en kalabalık şehri.", a:["İstanbul"] },
@@ -183,10 +192,12 @@
       { id:"j-2", l:"J", cat:"Bilim", q:"Güneş sisteminin en büyük gezegeni.", a:["Jüpiter"] },
       { id:"k-1", l:"K", cat:"Teknoloji", q:"Bilgisayarda yazı yazma giriş aygıtı.", a:["Klavye"] },
       { id:"k-2", l:"K", cat:"Tarih", q:"Orhun Yazıtları'nın ait olduğu Türk devleti.", a:["Köktürk","Göktürk"] },
+      { id:"k-3", l:"K", cat:"Coğrafya", q:"Türkiye'nin en uzun nehri.", a:["Kızılırmak"] },
       { id:"l-1", l:"L", cat:"Genel Kültür", q:"Hollanda ile özdeşleşen soğanlı çiçek.", a:["Lale"] },
       { id:"l-2", l:"L", cat:"Müzik", q:"Do-re-mi dizisinde 'si'den önceki nota.", a:["La"] },
       { id:"m-1", l:"M", cat:"Bilim", q:"Kızıl Gezegen olarak bilinen gezegen.", a:["Mars"] },
       { id:"m-2", l:"M", cat:"Müzik", q:"Seslerin uyumlu birleşiminden oluşan ezgi.", a:["Melodi"] },
+      { id:"m-3", l:"M", cat:"Tarih", q:"1071'de Anadolu'nun kapılarını açan savaş.", a:["Malazgirt"] },
       { id:"n-1", l:"N", cat:"Genel Kültür", q:"Yılın dördüncü ayı.", a:["Nisan"] },
       { id:"n-2", l:"N", cat:"Müzik", q:"Seslerin yükseklik ve süresini gösteren işaret.", a:["Nota"] },
       { id:"o-1", l:"O", cat:"Coğrafya", q:"Çok sayıda ağacın bulunduğu doğal alan.", a:["Orman"] },
@@ -195,10 +206,12 @@
       { id:"ö-2", l:"Ö", cat:"Edebiyat", q:"Kısa, yoğun anlatımlı düz yazı türü.", a:["Öykü"] },
       { id:"p-1", l:"P", cat:"Genel Kültür", q:"Haftanın ilk günü.", a:["Pazartesi"] },
       { id:"p-2", l:"P", cat:"Mitoloji", q:"Yunan mitolojisinde kanatlı at.", a:["Pegasus"] },
+      { id:"p-3", l:"P", cat:"Bilim", q:"Atom çekirdeğindeki pozitif yüklü parçacık.", a:["Proton"] },
       { id:"r-1", l:"R", cat:"Teknoloji", q:"Bilgisayarda geçici çalışma belleği.", a:["RAM"] },
       { id:"r-2", l:"R", cat:"Sanat", q:"Gözün algıladığı ton.", a:["Renk"] },
       { id:"s-1", l:"S", cat:"Teknoloji", q:"Web sitelerinin barındırıldığı güçlü bilgisayar.", a:["Sunucu","Server"] },
       { id:"s-2", l:"S", cat:"Spor", q:"Kısa mesafeli yüksek hız koşusu.", a:["Sprint"] },
+      { id:"s-3", l:"S", cat:"Bilim", q:"Halkalı gezegen.", a:["Satürn"] },
       { id:"ş-1", l:"Ş", cat:"Genel Kültür", q:"Hesaba girişte kullanılan gizli ifade.", a:["Şifre"] },
       { id:"ş-2", l:"Ş", cat:"Edebiyat", q:"Duyguları ölçülü ve uyaklı anlatan sanatçı.", a:["Şair"] },
       { id:"t-1", l:"T", cat:"Teknoloji", q:"Sesli iletişim sağlayan cihaz.", a:["Telefon"] },
@@ -211,6 +224,7 @@
       { id:"v-2", l:"V", cat:"Coğrafya", q:"Doğu Anadolu'daki büyük sodalı göl.", a:["Van Gölü","Van"] },
       { id:"y-1", l:"Y", cat:"Teknoloji", q:"Kayıp ihtimaline karşı alınan dosya kopyası.", a:["Yedek"] },
       { id:"y-2", l:"Y", cat:"Tarih", q:"Taş veya metal üzerine kazınmış eski metin.", a:["Yazıt"] },
+      { id:"y-3", l:"Y", cat:"Coğrafya", q:"Üç tarafı sularla çevrili kara parçası.", a:["Yarımada"] },
       { id:"z-1", l:"Z", cat:"Genel Kültür", q:"Saatle ölçülen kavram.", a:["Zaman"] },
       { id:"z-2", l:"Z", cat:"Bilim", q:"Siyah-beyaz çizgili Afrika memelisi.", a:["Zebra"] }
     ];
@@ -421,7 +435,7 @@
 
     resetSeenBtn.onclick = () => {
       localStorage.removeItem(SEEN_KEY);
-      fbEl.textContent = "Görülmemiş soru geçmişi sıfırlandı.";
+      fbEl.textContent = "Görülmemiş soru geçmişi sıfırlandı; sonraki turda tüm havuz yeniden açılır.";
     };
     submitBtn.onclick = () => !ansEl.value.trim() ? stepTurn("pass") : stepTurn("answer", ansEl.value);
     passBtn.onclick = () => stepTurn("pass");
@@ -431,10 +445,16 @@
 
     async function init() {
       try {
-        const res = await fetch("./questions.json", { cache: "no-store" });
+        const res = await fetch("./questions.json?v=" + Date.now(), { cache: "no-store" });
         if (res.ok) {
           const data = await res.json();
-          if (Array.isArray(data) && data.length) BANK = data.filter(x => x.l !== "Ğ");
+          if (Array.isArray(data) && data.length) {
+            const map = new Map();
+            [...FALLBACK_BANK, ...data]
+              .filter(x => x && x.l && x.l !== "Ğ")
+              .forEach(x => map.set(x.id || `${x.l}-${x.cat}-${x.q}`, x));
+            BANK = [...map.values()];
+          }
         }
       } catch {}
       renderBranches();
