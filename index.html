@@ -6,83 +6,250 @@
   <title>Bilgi Halkası — Çok Branşlı Türkçe Kelime ve Bilgi Oyunu</title>
   <style>
     :root {
-      --bg: #0b1020;
-      --panel: #131b33;
-      --text: #eef2ff;
-      --muted: #9aa7cc;
+      --bg: #070b18;
+      --panel: rgba(17, 25, 48, 0.86);
+      --card: rgba(8, 13, 28, 0.72);
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
       --accent: #38bdf8;
+      --accent2: #818cf8;
       --ok: #22c55e;
       --bad: #ef4444;
       --pass: #f59e0b;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
     body {
-      margin: 0; min-height: 100vh; background: var(--bg); color: var(--text);
-      display: flex; align-items: center; justify-content: center; padding: 16px;
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.16), transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(129, 140, 248, 0.18), transparent 42%),
+        radial-gradient(circle at 50% 90%, rgba(34, 197, 94, 0.08), transparent 45%),
+        var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 14px;
     }
     .app {
-      width: 100%; max-width: 860px; background: var(--panel);
-      border: 1px solid rgba(255,255,255,.08); border-radius: 20px; padding: 24px;
+      width: 100%;
+      max-width: 920px;
+      background: var(--panel);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 26px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.48);
     }
-    .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-    h1 { margin: 0; font-size: 1.35rem; }
-    .stats { display: flex; gap: 14px; font-weight: 600; font-size: .95rem; flex-wrap: wrap; }
-    .ring { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 20px 0; }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo-badge {
+      width: 42px; height: 42px; border-radius: 14px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: grid; place-items: center;
+      font-weight: 900; font-size: 1.2rem; color: #051122;
+      box-shadow: 0 8px 20px rgba(56, 189, 248, 0.35);
+    }
+    h1 { margin: 0; font-size: 1.45rem; letter-spacing: -0.02em; }
+    .subtitle { margin: 2px 0 0; font-size: 0.85rem; color: var(--muted); }
+    .stats { display: flex; gap: 10px; flex-wrap: wrap; }
+    .stat-pill {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .stat-pill.time { color: #7dd3fc; }
+    .stat-pill.ok { color: #86efac; }
+    .stat-pill.bad { color: #fca5a5; }
+    .progress-track {
+      width: 100%; height: 6px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden; margin-bottom: 18px;
+    }
+    .progress-fill {
+      height: 100%; width: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      transition: width 0.35s linear;
+    }
+    .branch-box {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 18px;
+    }
+    .branch-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .branch-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+    .branch-btn {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .branch-btn:hover { background: rgba(255, 255, 255, 0.12); transform: translateY(-1px); }
+    .branch-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.28), rgba(129, 140, 248, 0.28));
+      border-color: var(--accent);
+      color: #e0f2fe;
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.22);
+    }
+    .ring {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      justify-content: center;
+      margin: 18px 0 20px;
+    }
     .letter {
-      width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
-      font-weight: 700; font-size: .9rem; background: rgba(255,255,255,.08);
-      border: 2px solid transparent; transition: .15s;
+      width: 38px; height: 38px; border-radius: 50%;
+      display: grid; place-items: center;
+      font-weight: 800; font-size: 0.92rem;
+      background: rgba(255, 255, 255, 0.07);
+      border: 2px solid rgba(255, 255, 255, 0.08);
+      color: #cbd5e1;
+      transition: 0.18s;
     }
-    .letter.active { border-color: var(--accent); transform: scale(1.12); background: rgba(56,189,248,.2); }
-    .letter.ok { background: var(--ok); color: #052e16; }
-    .letter.bad { background: var(--bad); color: #fff; }
-    .letter.pass { background: var(--pass); color: #271500; }
-    .card { background: rgba(0,0,0,.22); border-radius: 16px; padding: 20px; text-align: center; }
-    .meta-row { display: flex; gap: 8px; justify-content: center; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
-    .clue-tag { color: var(--accent); font-weight: 700; font-size: .9rem; }
+    .letter.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.24);
+      color: #fff;
+      transform: scale(1.16);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.45);
+    }
+    .letter.ok { background: var(--ok); border-color: var(--ok); color: #052e16; }
+    .letter.bad { background: var(--bad); border-color: var(--bad); color: #fff; }
+    .letter.pass { background: var(--pass); border-color: var(--pass); color: #271500; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px 20px;
+      text-align: center;
+    }
+    .meta-row { display: flex; gap: 8px; justify-content: center; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+    .clue-tag { color: var(--accent); font-weight: 800; font-size: 0.92rem; }
     .cat-pill {
-      background: rgba(56,189,248,.14); color: #bae6fd; border: 1px solid rgba(56,189,248,.3);
-      padding: 2px 10px; border-radius: 999px; font-size: .78rem; font-weight: 700;
+      background: rgba(129, 140, 248, 0.2);
+      color: #c7d2fe;
+      border: 1px solid rgba(129, 140, 248, 0.38);
+      padding: 3px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
     }
-    .clue { font-size: 1.15rem; line-height: 1.5; margin: 0 0 16px; }
+    .clue { font-size: 1.2rem; line-height: 1.55; margin: 0 0 18px; min-height: 36px; }
     .controls { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
     input {
-      flex: 1; min-width: 200px; max-width: 340px; padding: 12px 14px; border-radius: 12px;
-      border: 1px solid rgba(255,255,255,.16); background: #0b1020; color: #fff; font-size: 1rem;
+      flex: 1; min-width: 210px; max-width: 360px;
+      padding: 13px 16px; border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: #060a16; color: #fff; font-size: 1rem;
+      outline: none;
     }
-    button {
-      padding: 12px 18px; border-radius: 12px; border: 0; font-weight: 700; cursor: pointer;
-      background: var(--accent); color: #062033;
+    input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18); }
+    .btn {
+      padding: 13px 20px; border-radius: 14px; border: 0;
+      font-weight: 800; font-size: 0.95rem; cursor: pointer;
+      transition: 0.15s;
     }
-    button.secondary { background: rgba(255,255,255,.12); color: var(--text); }
-    button:disabled { opacity: .45; cursor: not-allowed; }
-    .feedback { min-height: 24px; margin-top: 12px; font-weight: 600; color: var(--muted); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #0ea5e9);
+      color: #04192a;
+      box-shadow: 0 6px 18px rgba(56, 189, 248, 0.28);
+    }
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-start {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #052e16;
+      box-shadow: 0 6px 18px rgba(34, 197, 94, 0.25);
+    }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; box-shadow: none; }
+    .feedback { min-height: 24px; margin-top: 14px; font-weight: 600; color: var(--muted); }
     .summary { display: none; margin-top: 22px; }
     .summary.show { display: block; }
-    .summary-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+    .summary-head {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 12px; flex-wrap: wrap; margin-bottom: 12px;
+    }
     .summary h2 { margin: 0; font-size: 1.2rem; }
-    .summary-stats { color: var(--muted); font-size: .95rem; }
-    .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid rgba(255,255,255,.1); }
-    table { width: 100%; border-collapse: collapse; font-size: .88rem; }
-    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid rgba(255,255,255,.07); vertical-align: top; }
-    th { background: rgba(255,255,255,.06); color: var(--accent); font-weight: 700; }
+    .summary-stats { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
+    .table-wrap {
+      overflow-x: auto; border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(6, 10, 22, 0.65);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid rgba(255, 255, 255, 0.06); vertical-align: top; }
+    th { background: rgba(255, 255, 255, 0.05); color: var(--accent); font-weight: 700; }
     tr:last-child td { border-bottom: 0; }
-    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: .78rem; font-weight: 700; }
-    .b-ok { background: rgba(34,197,94,.2); color: #86efac; }
-    .b-bad { background: rgba(239,68,68,.2); color: #fca5a5; }
-    .b-pass { background: rgba(245,158,11,.2); color: #fcd34d; }
-    .b-pending { background: rgba(255,255,255,.1); color: var(--muted); }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; }
+    .b-ok { background: rgba(34, 197, 94, 0.2); color: #86efac; }
+    .b-bad { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+    .b-pass { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+    .b-pending { background: rgba(255, 255, 255, 0.1); color: var(--muted); }
   </style>
 </head>
 <body>
   <div class="app">
     <div class="top">
-      <h1>Bilgi Halkası</h1>
-      <div class="stats">
-        <span>Süre: <span id="time">05:00</span></span>
-        <span>Doğru: <span id="okCount">0</span></span>
-        <span>Yanlış: <span id="badCount">0</span></span>
+      <div class="brand">
+        <div class="logo-badge">B</div>
+        <div>
+          <h1>Bilgi Halkası</h1>
+          <p class="subtitle">Çok Branşlı Türkçe Kelime &amp; Genel Kültür Yarışması</p>
+        </div>
       </div>
+      <div class="stats">
+        <div class="stat-pill time">⏱ <span id="time">05:00</span></div>
+        <div class="stat-pill ok">✓ <span id="okCount">0</span></div>
+        <div class="stat-pill bad">✕ <span id="badCount">0</span></div>
+      </div>
+    </div>
+
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+    <div class="branch-box">
+      <div class="branch-title">
+        <span>Branş Seçimi (Tekli veya Çoklu)</span>
+        <span id="selectedInfo">Seçili: Tüm Branşlar (Karışık)</span>
+      </div>
+      <div class="branch-grid" id="branchGrid"></div>
     </div>
 
     <div class="ring" id="ring"></div>
@@ -92,12 +259,12 @@
         <span class="clue-tag" id="clueTag">Hazır</span>
         <span class="cat-pill" id="catPill">11 Branş</span>
       </div>
-      <p class="clue" id="clue">5 dakikalık turda genel kültür, tarih, coğrafya ve bilimden karışık sorular gelir. Başlamak için "Oyunu Başlat"a bas.</p>
+      <p class="clue" id="clue">Yukarıdan istediğin branşları seçip "Oyunu Başlat"a bas. Süre 5 dakika!</p>
       <div class="controls">
         <input id="answer" type="text" placeholder="Cevabı yaz (boşsa Enter = Pas)..." disabled autocomplete="off" />
-        <button id="submitBtn" disabled>Gönder</button>
-        <button id="passBtn" class="secondary" disabled>Pas</button>
-        <button id="startBtn">Oyunu Başlat</button>
+        <button id="submitBtn" class="btn btn-primary" disabled>Gönder</button>
+        <button id="passBtn" class="btn btn-secondary" disabled>Pas</button>
+        <button id="startBtn" class="btn btn-start">Oyunu Başlat</button>
       </div>
       <div class="feedback" id="feedback"></div>
     </div>
@@ -107,36 +274,340 @@
 
   <script>
     const DURATION_SEC = 300; // 5 dakika
+    const ALPHABET = ["A","B","C","Ç","D","E","F","G","Ğ","H","I","İ","J","K","L","M","N","O","Ö","P","R","S","Ş","T","U","Ü","V","Y","Z"];
+    const BRANCHES = [
+      "Tümü", "Genel Kültür", "Tarih", "Coğrafya", "Bilim",
+      "Teknoloji", "Edebiyat", "Sanat", "Spor", "Sinema", "Müzik", "Mitoloji"
+    ];
 
     const BANK = [
-      // A
       { l: "A", cat: "Coğrafya", q: "Türkiye'nin başkenti olan şehir.", a: ["Ankara"] },
-      { l: "A", cat: "Tarih", q: "Anadolu'da kurulan ve başkentliğini Konya'nın yaptığı Türk devleti.", a: ["Anadolu Selçuklu", "Selçuklu"] },
-      { l: "A", cat: "Bilim", q: "Atomun merkezinde bulunan pozitif yüklü parçacık.", a: ["Atom çekirdeği", "Proton"] },
-      // B
+      { l: "A", cat: "Tarih", q: "Anadolu'da başkentliğini Konya'nın yaptığı Türk devleti.", a: ["Anadolu Selçuklu", "Selçuklu"] },
+      { l: "A", cat: "Bilim", q: "Maddenin en küçük yapı taşı.", a: ["Atom"] },
       { l: "B", cat: "Teknoloji", q: "İnternet sitelerinin tutulduğu sunucu alanı (Türkçe karşılığı).", a: ["Barındırma", "Hosting"] },
-      { l: "B", cat: "Edebiyat", q: "İstiklal Marşı'nın şairi Mehmet Akif'in soyadıyla anılan ünlü eseri (kısaca).", a: ["Bülbül"] },
-      { l: "B", cat: "Sanat", q: "Mona Lisa tablosunun ressamı Leonardo da Vinci'nin ülkesi.", a: ["Bireysel değil; İtalya'da doğan sanatçının akımı Rönesans'tır — harfiyle: resim fırçasının kıllarını tutan kısım.", a: ["Boya"] },
-      // C
+      { l: "B", cat: "Edebiyat", q: "Mehmet Akif Ersoy'un Safahat'ta yer alan ünlü şiiri.", a: ["Bülbül"] },
+      { l: "B", cat: "Spor", q: "Potaya top atarak oynanan takım sporu.", a: ["Basketbol"] },
       { l: "C", cat: "Genel Kültür", q: "Bir soruya veya bilmeceye verilen karşılık.", a: ["Cevap"] },
-      { l: "C", cat: "Coğrafya", q: "Afrika'nın kuzeyinde yer alan ve dünyanın en büyük sıcak çölü olan yer.", a: ["Cezayir", "Cebelitarık"] },
-      // Ç
-      { l: "Ç", cat: "Genel Kültür", q: "Rize ve Karadeniz ile özdeşleşen, demlenerek içilen sıcak yaprak.", a: ["Çay"] },
+      { l: "C", cat: "Coğrafya", q: "Akdeniz ile Atlas Okyanusu'nu ayıran boğaz.", a: ["Cebelitarık"] },
+      { l: "Ç", cat: "Genel Kültür", q: "Rize ile özdeşleşen, demlenerek içilen sıcak yaprak.", a: ["Çay"] },
       { l: "Ç", cat: "Tarih", q: "1915'te deniz ve kara savaşlarının yaşandığı boğazımız.", a: ["Çanakkale"] },
-      // D
-      { l: "D", cat: "Coğrafya", q: "Yeryüzündeki en büyük tuzlu su kütlelerinin genel adı.", a: ["Deniz"] },
-      { l: "D", cat: "Spor", q: "Futbolda ceza sahası içinde yapılan kural ihlalinde verilen vuruş.", a: ["Direkt", "Doğrudan serbest vuruş"] },
-      // E
+      { l: "D", cat: "Coğrafya", q: "Yeryüzündeki büyük tuzlu su kütlelerinin genel adı.", a: ["Deniz"] },
+      { l: "D", cat: "Genel Kültür", q: "Bir ülkenin en yüksek hukuk metni.", a: ["Anayasa", "Devlet anayasası"] },
       { l: "E", cat: "Teknoloji", q: "Elektronik postanın yaygın kısa adı.", a: ["E-posta", "Eposta"] },
-      { l: "E", cat: "Tarih", q: "Antik Mısır'da hiyerogliflerin çözülmesini sağlayan ünlü taş.", a: ["Eski taş değil; Rosetta'nın karşılığı olmayan bu harfte: Mısır'daki piramitlerin bulunduğu bölge.", a: ["Ehram"] },
-      // F
+      { l: "E", cat: "Edebiyat", q: "Bir sanatçının ortaya koyduğu kitap, tablo veya müzik parçası.", a: ["Eser"] },
       { l: "F", cat: "Genel Kültür", q: "Geceleri gemilere yol gösteren kıyı kulesi.", a: ["Fener"] },
-      { l: "F", cat: "Bilim", q: "Işığın kırılması ve merceklerle ilgilenen doğa bilimi.", a: ["Fizik"] },
-      // G
-      { l: "G", cat: "Bilim", q: "Gündüzleri ısı ve ışık kaynağımız olan yıldız.", a: ["Güneş"] },
-      { l: "G", cat: "Coğrafya", q: "Türkiye'nin en uzun nehri.", a: ["Gediz değil; Kızılırmak yerine bu harfte: Anadolu'da doğan akarsu.", a: ["Göksu"] },
-      // Ğ
+      { l: "F", cat: "Bilim", q: "Madde, enerji, hareket ve kuvveti inceleyen doğa bilimi.", a: ["Fizik"] },
+      { l: "G", cat: "Bilim", q: "Isı ve ışık kaynağımız olan yıldız.", a: ["Güneş"] },
+      { l: "G", cat: "Coğrafya", q: "Ege Bölgesi'nin önemli akarsularından biri.", a: ["Gediz"] },
       { l: "Ğ", cat: "Edebiyat", q: "Türkçede kelime başında bulunmayan yumuşak ünsüz (adını yazın).", a: ["Yumuşak G", "Ğ"] },
-      // H
       { l: "H", cat: "Coğrafya", q: "Dünyanın şeklini ve yerlerini çizimle gösteren belge.", a: ["Harita"] },
-      { l: "H", cat: "Sinema", q: "Filmde sahnelerin birleştiril
+      { l: "H", cat: "Sinema", q: "Bir filmde veya romanda olayların akışı ve konusu.", a: ["Hikaye", "Hikâye"] },
+      { l: "I", cat: "Bilim", q: "Karanlığı aydınlatan elektromanyetik dalga.", a: ["Işık"] },
+      { l: "I", cat: "Coğrafya", q: "Kurak toprağı verimli hale getirmek için yapılan düzenleme.", a: ["Islah"] },
+      { l: "İ", cat: "Coğrafya", q: "Türkiye'nin en kalabalık şehri.", a: ["İstanbul"] },
+      { l: "İ", cat: "Teknoloji", q: "Dünya genelindeki bilgisayar ağlarını birbirine bağlayan sistem.", a: ["İnternet"] },
+      { l: "J", cat: "Teknoloji", q: "Veri alışverişinde sık kullanılan hafif metin formatı.", a: ["JSON"] },
+      { l: "J", cat: "Bilim", q: "Güneş sisteminin en büyük gezegeni.", a: ["Jüpiter"] },
+      { l: "K", cat: "Teknoloji", q: "Bilgisayarda yazı yazmak için kullanılan giriş aygıtı.", a: ["Klavye"] },
+      { l: "K", cat: "Tarih", q: "Orhun Yazıtları'nın ait olduğu Türk devleti.", a: ["Köktürk", "Göktürk"] },
+      { l: "L", cat: "Genel Kültür", q: "Hollanda ile özdeşleşen soğanlı çiçek.", a: ["Lale"] },
+      { l: "L", cat: "Müzik", q: "Do-re-mi dizisinde 'si'den önceki nota.", a: ["La"] },
+      { l: "M", cat: "Bilim", q: "Kızıl Gezegen olarak bilinen gezegen.", a: ["Mars"] },
+      { l: "M", cat: "Müzik", q: "Seslerin uyumlu birleşiminden oluşan ezgi.", a: ["Melodi"] },
+      { l: "N", cat: "Genel Kültür", q: "Yılın dördüncü ayı.", a: ["Nisan"] },
+      { l: "N", cat: "Müzik", q: "Seslerin yükseklik ve süresini gösteren işaret.", a: ["Nota"] },
+      { l: "O", cat: "Coğrafya", q: "Çok sayıda ağacın bulunduğu doğal alan.", a: ["Orman"] },
+      { l: "O", cat: "Tarih", q: "Altı yüzyıl hüküm sürmüş Türk imparatorluğu.", a: ["Osmanlı"] },
+      { l: "Ö", cat: "Genel Kültür", q: "Okulda ders veren kişi.", a: ["Öğretmen"] },
+      { l: "Ö", cat: "Edebiyat", q: "Kısa, yoğun anlatımlı düz yazı türü.", a: ["Öykü"] },
+      { l: "P", cat: "Genel Kültür", q: "Haftanın ilk günü.", a: ["Pazartesi"] },
+      { l: "P", cat: "Mitoloji", q: "Yunan mitolojisinde kanatlı at.", a: ["Pegasus"] },
+      { l: "R", cat: "Teknoloji", q: "Bilgisayarda geçici çalışma belleği.", a: ["RAM"] },
+      { l: "R", cat: "Sanat", q: "Gözün algıladığı ton (kırmızı, mavi, sarı vb.).", a: ["Renk"] },
+      { l: "S", cat: "Teknoloji", q: "Web sitelerinin barındırıldığı güçlü bilgisayar.", a: ["Sunucu", "Server"] },
+      { l: "S", cat: "Spor", q: "Kısa mesafeli yüksek hız koşusu.", a: ["Sprint"] },
+      { l: "Ş", cat: "Genel Kültür", q: "Hesaba girişte kullanılan gizli ifade.", a: ["Şifre"] },
+      { l: "Ş", cat: "Edebiyat", q: "Duyguları ölçülü ve uyaklı anlatan sanatçı.", a: ["Şair"] },
+      { l: "T", cat: "Teknoloji", q: "Sesli iletişim sağlayan cihaz.", a: ["Telefon"] },
+      { l: "T", cat: "Tarih", q: "Geçmiş olayları inceleyen bilim dalı.", a: ["Tarih"] },
+      { l: "U", cat: "Bilim", q: "Bir gezegenin çevresinde dönen gök cismi veya yapay araç.", a: ["Uydu"] },
+      { l: "U", cat: "Genel Kültür", q: "Gökyüzü ile yerin birleşiyormuş gibi göründüğü çizgi.", a: ["Ufuk"] },
+      { l: "Ü", cat: "Genel Kültür", q: "Salkım halinde yetişen meyve.", a: ["Üzüm"] },
+      { l: "Ü", cat: "Edebiyat", q: "Şiirde mısra sonlarındaki ses benzerliği.", a: ["Üyak", "Kafiye"] },
+      { l: "V", cat: "Teknoloji", q: "Bilgisayarların işlediği ham bilgi.", a: ["Veri"] },
+      { l: "V", cat: "Coğrafya", q: "Doğu Anadolu'da yer alan büyük sodalı göl.", a: ["Van Gölü", "Van"] },
+      { l: "Y", cat: "Teknoloji", q: "Kayıp ihtimaline karşı alınan dosya kopyası.", a: ["Yedek"] },
+      { l: "Y", cat: "Tarih", q: "Taş veya metal üzerine kazınmış eski metin.", a: ["Yazıt"] },
+      { l: "Z", cat: "Genel Kültür", q: "Saatle ölçülen kavram.", a: ["Zaman"] },
+      { l: "Z", cat: "Bilim", q: "Siyah-beyaz çizgili Afrika memelisi.", a: ["Zebra"] }
+    ];
+
+    const norm = s => s.trim().toLocaleLowerCase("tr-TR").replaceAll("İ", "i");
+    const fmtTime = sec => {
+      const s = Math.max(0, sec);
+      return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+    };
+
+    let selectedBranches = new Set(["Tümü"]);
+    let state = [], idx = 0, timeLeft = DURATION_SEC, timer = null, active = false, lastReason = "";
+
+    const branchGrid = document.getElementById("branchGrid");
+    const selectedInfo = document.getElementById("selectedInfo");
+    const ringEl = document.getElementById("ring");
+    const clueTagEl = document.getElementById("clueTag");
+    const catPillEl = document.getElementById("catPill");
+    const clueEl = document.getElementById("clue");
+    const ansEl = document.getElementById("answer");
+    const submitBtn = document.getElementById("submitBtn");
+    const passBtn = document.getElementById("passBtn");
+    const startBtn = document.getElementById("startBtn");
+    const timeEl = document.getElementById("time");
+    const progressFill = document.getElementById("progressFill");
+    const okEl = document.getElementById("okCount");
+    const badEl = document.getElementById("badCount");
+    const fbEl = document.getElementById("feedback");
+    const sumEl = document.getElementById("summary");
+
+    function renderBranches() {
+      branchGrid.innerHTML = "";
+      BRANCHES.forEach(b => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "branch-btn" + (selectedBranches.has(b) ? " active" : "");
+        btn.textContent = b;
+        btn.onclick = () => {
+          if (b === "Tümü") {
+            selectedBranches = new Set(["Tümü"]);
+          } else {
+            selectedBranches.delete("Tümü");
+            if (selectedBranches.has(b)) {
+              selectedBranches.delete(b);
+              if (selectedBranches.size === 0) selectedBranches.add("Tümü");
+            } else {
+              selectedBranches.add(b);
+            }
+          }
+          renderBranches();
+        };
+        branchGrid.appendChild(btn);
+      });
+      selectedInfo.textContent = selectedBranches.has("Tümü")
+        ? "Seçili: Tüm Branşlar (Karışık)"
+        : "Seçili: " + [...selectedBranches].join(", ");
+    }
+
+    function pickRoundQuestions() {
+      const useAll = selectedBranches.has("Tümü");
+      return ALPHABET.map(letter => {
+        let pool = BANK.filter(x => x.l === letter && (useAll || selectedBranches.has(x.cat)));
+        if (pool.length === 0) pool = BANK.filter(x => x.l === letter);
+        const picked = pool[Math.floor(Math.random() * pool.length)];
+        return { ...picked, status: "pending", userAns: "" };
+      });
+    }
+
+    function renderRing() {
+      ringEl.innerHTML = "";
+      state.forEach((item, i) => {
+        const d = document.createElement("div");
+        d.className = "letter " + item.status + (active && i === idx ? " active" : "");
+        d.textContent = item.l;
+        ringEl.appendChild(d);
+      });
+    }
+
+    function nextIndex(from) {
+      for (let step = 1; step <= state.length; step++) {
+        const cand = (from + step) % state.length;
+        if (state[cand].status === "pending" || state[cand].status === "pass") return cand;
+      }
+      return -1;
+    }
+
+    function showClue() {
+      const cur = state[idx];
+      clueTagEl.textContent = `${cur.l} harfi (${cur.status === "pass" ? "Pas geçilmişti" : "Yeni soru"})`;
+      catPillEl.textContent = cur.cat;
+      clueEl.textContent = cur.q;
+      ansEl.value = "";
+      ansEl.focus();
+      renderRing();
+    }
+
+    function statusBadge(st) {
+      if (st === "ok") return `<span class="badge b-ok">Doğru</span>`;
+      if (st === "bad") return `<span class="badge b-bad">Yanlış</span>`;
+      if (st === "pass") return `<span class="badge b-pass">Pas</span>`;
+      return `<span class="badge b-pending">Boş</span>`;
+    }
+
+    function encodeSharePayload() {
+      const payload = {
+        r: lastReason,
+        t: DURATION_SEC - timeLeft,
+        items: state.map(x => [x.l, x.cat, x.status, x.userAns || "", x.a[0], x.q])
+      };
+      return btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+    }
+
+    function decodeSharePayload(hashStr) {
+      if (!hashStr || !hashStr.startsWith("#sonuc=")) return null;
+      try {
+        return JSON.parse(decodeURIComponent(escape(atob(hashStr.slice(7)))));
+      } catch {
+        return null;
+      }
+    }
+
+    function renderSummary(reason, elapsedSec, isSharedView = false) {
+      const ok = state.filter(x => x.status === "ok").length;
+      const bad = state.filter(x => x.status === "bad").length;
+      const left = state.filter(x => x.status !== "ok" && x.status !== "bad").length;
+
+      const rows = state.map(x => `
+        <tr>
+          <td><b>${x.l}</b></td>
+          <td>${x.cat}</td>
+          <td>${statusBadge(x.status)}</td>
+          <td>${x.userAns ? x.userAns : "-"}</td>
+          <td><b>${x.a[0]}</b></td>
+          <td>${x.q}</td>
+        </tr>
+      `).join("");
+
+      sumEl.innerHTML = `
+        <div class="summary-head">
+          <div>
+            <h2>${isSharedView ? "Paylaşılan Tur Sonucu" : `Oyun Bitti (${reason})`}</h2>
+            <div class="summary-stats">
+              Doğru: <b>${ok}</b> · Yanlış: <b>${bad}</b> · Pas/Boş: <b>${left}</b> · Süre: <b>${fmtTime(elapsedSec)}</b>
+            </div>
+          </div>
+          <button id="copyShareBtn" class="btn btn-secondary">Sonuç Linkini Kopyala</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Harf</th>
+                <th>Branş</th>
+                <th>Durum</th>
+                <th>Cevap</th>
+                <th>Doğru Cevap</th>
+                <th>Soru</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      `;
+      sumEl.classList.add("show");
+
+      document.getElementById("copyShareBtn").onclick = async () => {
+        history.replaceState(null, "", "#sonuc=" + encodeSharePayload());
+        try {
+          await navigator.clipboard.writeText(location.href);
+          fbEl.textContent = "Sonuç linki panoya kopyalandı; herkes bu linkle sonuçları görebilir.";
+        } catch {
+          fbEl.textContent = "Adres çubuğundaki #sonuc= bağlantısını kopyalayıp paylaşabilirsin.";
+        }
+      };
+    }
+
+    function finishGame(reason) {
+      active = false;
+      lastReason = reason;
+      clearInterval(timer);
+      ansEl.disabled = submitBtn.disabled = passBtn.disabled = true;
+      startBtn.textContent = "Yeni Tur Başlat";
+      const elapsed = DURATION_SEC - timeLeft;
+      history.replaceState(null, "", "#sonuc=" + encodeSharePayload());
+      renderSummary(reason, elapsed, false);
+      renderRing();
+    }
+
+    function stepTurn(type, val = "") {
+      if (!active) return;
+      const cur = state[idx];
+      if (type === "pass") {
+        cur.status = "pass";
+        fbEl.textContent = `${cur.l} harfi pas geçildi.`;
+      } else {
+        cur.userAns = val.trim();
+        const ok = cur.a.some(x => norm(x) === norm(val));
+        if (ok) {
+          cur.status = "ok";
+          fbEl.textContent = `Doğru! (${cur.a[0]})`;
+        } else {
+          cur.status = "bad";
+          fbEl.textContent = `Yanlış. Doğrusu: ${cur.a[0]}`;
+        }
+      }
+      okEl.textContent = state.filter(x => x.status === "ok").length;
+      badEl.textContent = state.filter(x => x.status === "bad").length;
+
+      const nxt = nextIndex(idx);
+      if (nxt === -1) return finishGame("Tüm harfler tamamlandı");
+      idx = nxt;
+      showClue();
+    }
+
+    startBtn.onclick = () => {
+      history.replaceState(null, "", location.pathname + location.search);
+      state = pickRoundQuestions();
+      idx = 0;
+      timeLeft = DURATION_SEC;
+      active = true;
+      sumEl.classList.remove("show");
+      sumEl.innerHTML = "";
+      fbEl.textContent = "";
+      okEl.textContent = badEl.textContent = "0";
+      timeEl.textContent = fmtTime(timeLeft);
+      progressFill.style.width = "100%";
+      ansEl.disabled = submitBtn.disabled = passBtn.disabled = false;
+      startBtn.textContent = "Yeniden Başlat";
+      clearInterval(timer);
+      timer = setInterval(() => {
+        timeLeft--;
+        timeEl.textContent = fmtTime(timeLeft);
+        progressFill.style.width = `${Math.max(0, (timeLeft / DURATION_SEC) * 100)}%`;
+        if (timeLeft <= 0) finishGame("5 dakika doldu");
+      }, 1000);
+      showClue();
+    };
+
+    submitBtn.onclick = () => {
+      if (!ansEl.value.trim()) return stepTurn("pass");
+      stepTurn("answer", ansEl.value);
+    };
+    passBtn.onclick = () => stepTurn("pass");
+    ansEl.addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        if (!ansEl.value.trim()) stepTurn("pass");
+        else stepTurn("answer", ansEl.value);
+      }
+    });
+
+    renderBranches();
+    const shared = decodeSharePayload(location.hash);
+    if (shared && Array.isArray(shared.items)) {
+      state = shared.items.map(([l, cat, status, userAns, ans, q]) => ({
+        l, cat, status, userAns, a: [ans], q
+      }));
+      okEl.textContent = state.filter(x => x.status === "ok").length;
+      badEl.textContent = state.filter(x => x.status === "bad").length;
+      timeEl.textContent = fmtTime(DURATION_SEC - (shared.t || 0));
+      clueTagEl.textContent = "Sonuç Ekranı";
+      catPillEl.textContent = "Paylaşılan Tur";
+      clueEl.textContent = "Bu bağlantıdaki turun cevap anahtarı aşağıda listeleniyor.";
+      renderRing();
+      renderSummary(shared.r || "Tamamlandı", shared.t || 0, true);
+    } else {
+      state = pickRoundQuestions();
+      timeEl.textContent = fmtTime(DURATION_SEC);
+      renderRing();
+    }
+  </script>
+</body>
+</html>
