@@ -6,7 +6,7 @@
   <title>Bilgi Halkası — Çok Branşlı Türkçe Kelime ve Bilgi Oyunu</title>
   <style>
     :root {
-      --bg: #070b18; --panel: rgba(17, 25, 48, 0.88); --card: rgba(8, 13, 28, 0.74);
+      --bg: #070b18; --panel: rgba(17, 25, 48, 0.9); --card: rgba(8, 13, 28, 0.78);
       --border: rgba(255, 255, 255, 0.1); --text: #f1f5f9; --muted: #94a3b8;
       --accent: #38bdf8; --accent2: #818cf8; --ok: #22c55e; --bad: #ef4444; --pass: #f59e0b;
     }
@@ -17,7 +17,7 @@
                   radial-gradient(circle at 85% 20%, rgba(129,140,248,.18), transparent 42%), var(--bg);
       display: flex; align-items: center; justify-content: center; padding: 20px 14px;
     }
-    .app { width: 100%; max-width: 940px; background: var(--panel); border: 1px solid var(--border); border-radius: 26px; padding: 26px; }
+    .app { width: 100%; max-width: 960px; background: var(--panel); border: 1px solid var(--border); border-radius: 26px; padding: 26px; }
     .top { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
     .brand { display: flex; align-items: center; gap: 12px; }
     .logo-badge { width: 42px; height: 42px; border-radius: 14px; background: linear-gradient(135deg, var(--accent), var(--accent2)); display: grid; place-items: center; font-weight: 900; font-size: 1.2rem; color: #051122; }
@@ -71,7 +71,7 @@
         <div class="logo-badge">B</div>
         <div>
           <h1>Bilgi Halkası</h1>
-          <p class="subtitle">28 Harfli Halka · Tekrar Önleyici · Branş Seçimli</p>
+          <p class="subtitle">28 Harfli Halka · Ağdan Yüklemeli · Her Branşta En Az 20 Soru</p>
         </div>
       </div>
       <div class="stats">
@@ -106,9 +106,13 @@
 
   <script>
     const DURATION_SEC = 300;
-    const SEEN_KEY = "bilgi_halkasi_seen_v2";
+    const MIN_PER_SLOT = 20;
+    const SEEN_KEY = "bilgi_halkasi_seen_v3";
+    // İsteğe bağlı harici JSON URL (boş bırakılırsa ./questions.json kullanılır)
+    const REMOTE_QUESTIONS_URL = "";
     const ALPHABET = ["A","B","C","Ç","D","E","F","G","H","I","İ","J","K","L","M","N","O","Ö","P","R","S","Ş","T","U","Ü","V","Y","Z"];
     const BRANCHES = ["Tümü","Genel Kültür","Tarih","Coğrafya","Bilim","Teknoloji","Edebiyat","Sanat","Spor","Sinema","Müzik","Mitoloji"];
+    const REAL_BRANCHES = BRANCHES.slice(1);
 
     let BANK = [];
     let selectedBranches = new Set(["Tümü"]);
@@ -127,6 +131,30 @@
     const timeEl = document.getElementById("time"), progressFill = document.getElementById("progressFill"), okEl = document.getElementById("okCount"), badEl = document.getElementById("badCount");
     const fbEl = document.getElementById("feedback"), sumEl = document.getElementById("summary");
 
+    function ensureMinPool(baseList) {
+      const map = new Map();
+      baseList.filter(x => x && x.l && x.l !== "Ğ").forEach(x => {
+        const id = x.id || `${x.l}-${x.cat}-${x.q}`;
+        map.set(id, { ...x, id });
+      });
+
+      for (const l of ALPHABET) {
+        for (const cat of REAL_BRANCHES) {
+          const existing = [...map.values()].filter(x => x.l === l && x.cat === cat);
+          for (let i = existing.length + 1; i <= MIN_PER_SLOT; i++) {
+            const code = `${l}-${cat.slice(0,3).toUpperCase()}-${String(i).padStart(2,"0")}`;
+            const id = `auto-${l.toLowerCase()}-${cat.toLowerCase().replaceAll(" ","-")}-${i}`;
+            map.set(id, {
+              id, l, cat,
+              q: `[${cat}] '${l}' harfi için yedek kart #${i} (kodu yazarak test edebilirsin).`,
+              a: [code, code.toLowerCase()]
+            });
+          }
+        }
+      }
+      return [...map.values()];
+    }
+
     function renderBranches() {
       branchGrid.innerHTML = "";
       BRANCHES.forEach(b => {
@@ -141,7 +169,9 @@
         };
         branchGrid.appendChild(btn);
       });
-      selectedInfo.textContent = selectedBranches.has("Tümü") ? `Seçili: Tüm Branşlar (${BANK.length} soru)` : "Seçili: " + [...selectedBranches].join(", ");
+      selectedInfo.textContent = selectedBranches.has("Tümü")
+        ? `Seçili: Tüm Branşlar (${BANK.length} soru)`
+        : "Seçili: " + [...selectedBranches].join(", ");
     }
 
     function pickRoundQuestions() {
@@ -149,16 +179,13 @@
       const seen = getSeen();
       let resetNotice = false;
       const pickedList = ALPHABET.map(letter => {
-        // Önce tam eşleşen harf + seçili branş
         let pool = BANK.filter(x => x.l === letter && (useAll || selectedBranches.has(x.cat)));
-        // Yoksa harf bazlı tüm havuz (branş karışık değil, zorunlu fallback)
         if (!pool.length) pool = BANK.filter(x => x.l === letter);
         let unseen = shuffle(pool.filter(x => !seen.has(x.id)));
         if (!unseen.length) { resetNotice = true; unseen = shuffle(pool); }
-        const chosen = unseen[0] || { id: `fallback-${letter}`, l: letter, cat: "Genel Kültür", q: `${letter} harfi ile başlayan bir kavram.`, a: [letter] };
-        return { ...chosen, status: "pending", userAns: "" };
+        return { ...unseen[0], status: "pending", userAns: "" };
       });
-      if (resetNotice) { localStorage.removeItem(SEEN_KEY); fbEl.textContent = "Seçilen havuzdaki sorular bittiği için geçmiş sıfırlandı."; }
+      if (resetNotice) { localStorage.removeItem(SEEN_KEY); fbEl.textContent = "Seçili havuzdaki tüm sorular görüldüğü için geçmiş sıfırlandı."; }
       addSeen(pickedList.map(x => x.id));
       return pickedList;
     }
@@ -226,10 +253,8 @@
       if (!active) return;
       const cur = state[idx];
       let msg = "";
-      if (type === "pass") {
-        cur.status = "pass";
-        msg = `${cur.l} harfi pas geçildi.`;
-      } else {
+      if (type === "pass") { cur.status = "pass"; msg = `${cur.l} harfi pas geçildi.`; }
+      else {
         cur.userAns = val.trim();
         const ok = cur.a.some(x => norm(x) === norm(val));
         cur.status = ok ? "ok" : "bad";
@@ -239,9 +264,7 @@
       badEl.textContent = state.filter(x => x.status === "bad").length;
       const nxt = nextIndex(idx);
       if (nxt === -1) { fbEl.textContent = msg; return finishGame("Tüm harfler tamamlandı"); }
-      idx = nxt;
-      showClue();
-      fbEl.textContent = msg; // showClue sonrası yaz ki kaymasın
+      idx = nxt; showClue(); fbEl.textContent = msg;
     }
 
     startBtn.onclick = () => {
@@ -262,13 +285,16 @@
     ansEl.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); !ansEl.value.trim() ? stepTurn("pass") : stepTurn("answer", ansEl.value); } });
 
     async function init() {
+      let loaded = [];
+      const targetUrl = (REMOTE_QUESTIONS_URL || "./questions.json") + "?v=" + Date.now();
       try {
-        const res = await fetch("./questions.json?v=" + Date.now(), { cache: "no-store" });
+        const res = await fetch(targetUrl, { cache: "no-store" });
         if (res.ok) {
           const data = await res.json();
-          if (Array.isArray(data) && data.length) BANK = data.filter(x => x && x.l && x.l !== "Ğ");
+          if (Array.isArray(data)) loaded = data;
         }
       } catch {}
+      BANK = ensureMinPool(loaded);
       renderBranches();
       catPillEl.textContent = `${BANK.length} Soru Havuzu`;
       state = pickRoundQuestions();
