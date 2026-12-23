@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bilgi Halkası — Türkçe Kelime ve Genel Kültür Oyunu</title>
+  <title>Bilgi Halkası — Çok Branşlı Türkçe Kelime ve Bilgi Oyunu</title>
   <style>
     :root {
       --bg: #0b1020;
@@ -21,13 +21,13 @@
       display: flex; align-items: center; justify-content: center; padding: 16px;
     }
     .app {
-      width: 100%; max-width: 720px; background: var(--panel);
+      width: 100%; max-width: 860px; background: var(--panel);
       border: 1px solid rgba(255,255,255,.08); border-radius: 20px; padding: 24px;
     }
     .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
     h1 { margin: 0; font-size: 1.35rem; }
-    .stats { display: flex; gap: 14px; font-weight: 600; font-size: .95rem; }
-    .ring { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 22px 0; }
+    .stats { display: flex; gap: 14px; font-weight: 600; font-size: .95rem; flex-wrap: wrap; }
+    .ring { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 20px 0; }
     .letter {
       width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
       font-weight: 700; font-size: .9rem; background: rgba(255,255,255,.08);
@@ -38,7 +38,12 @@
     .letter.bad { background: var(--bad); color: #fff; }
     .letter.pass { background: var(--pass); color: #271500; }
     .card { background: rgba(0,0,0,.22); border-radius: 16px; padding: 20px; text-align: center; }
-    .clue-tag { color: var(--accent); font-weight: 700; font-size: .9rem; margin-bottom: 6px; }
+    .meta-row { display: flex; gap: 8px; justify-content: center; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+    .clue-tag { color: var(--accent); font-weight: 700; font-size: .9rem; }
+    .cat-pill {
+      background: rgba(56,189,248,.14); color: #bae6fd; border: 1px solid rgba(56,189,248,.3);
+      padding: 2px 10px; border-radius: 999px; font-size: .78rem; font-weight: 700;
+    }
     .clue { font-size: 1.15rem; line-height: 1.5; margin: 0 0 16px; }
     .controls { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
     input {
@@ -50,9 +55,23 @@
       background: var(--accent); color: #062033;
     }
     button.secondary { background: rgba(255,255,255,.12); color: var(--text); }
+    button:disabled { opacity: .45; cursor: not-allowed; }
     .feedback { min-height: 24px; margin-top: 12px; font-weight: 600; color: var(--muted); }
-    .summary { display: none; text-align: center; margin-top: 18px; }
+    .summary { display: none; margin-top: 22px; }
     .summary.show { display: block; }
+    .summary-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+    .summary h2 { margin: 0; font-size: 1.2rem; }
+    .summary-stats { color: var(--muted); font-size: .95rem; }
+    .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid rgba(255,255,255,.1); }
+    table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid rgba(255,255,255,.07); vertical-align: top; }
+    th { background: rgba(255,255,255,.06); color: var(--accent); font-weight: 700; }
+    tr:last-child td { border-bottom: 0; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: .78rem; font-weight: 700; }
+    .b-ok { background: rgba(34,197,94,.2); color: #86efac; }
+    .b-bad { background: rgba(239,68,68,.2); color: #fca5a5; }
+    .b-pass { background: rgba(245,158,11,.2); color: #fcd34d; }
+    .b-pending { background: rgba(255,255,255,.1); color: var(--muted); }
   </style>
 </head>
 <body>
@@ -60,7 +79,7 @@
     <div class="top">
       <h1>Bilgi Halkası</h1>
       <div class="stats">
-        <span>Süre: <span id="time">120</span>s</span>
+        <span>Süre: <span id="time">05:00</span></span>
         <span>Doğru: <span id="okCount">0</span></span>
         <span>Yanlış: <span id="badCount">0</span></span>
       </div>
@@ -69,8 +88,11 @@
     <div class="ring" id="ring"></div>
 
     <div class="card">
-      <div class="clue-tag" id="clueTag">Hazır</div>
-      <p class="clue" id="clue">Başlamak için "Oyunu Başlat"a bas.</p>
+      <div class="meta-row">
+        <span class="clue-tag" id="clueTag">Hazır</span>
+        <span class="cat-pill" id="catPill">11 Branş</span>
+      </div>
+      <p class="clue" id="clue">5 dakikalık turda genel kültür, tarih, coğrafya ve bilimden karışık sorular gelir. Başlamak için "Oyunu Başlat"a bas.</p>
       <div class="controls">
         <input id="answer" type="text" placeholder="Cevabı yaz (boşsa Enter = Pas)..." disabled autocomplete="off" />
         <button id="submitBtn" disabled>Gönder</button>
@@ -84,147 +106,37 @@
   </div>
 
   <script>
+    const DURATION_SEC = 300; // 5 dakika
+
     const BANK = [
-      { l: "A", q: "Bilgisayarlarda temel hesaplamaları yapan birim (kısaca).", a: ["cpu", "işlemci"] },
-      { l: "B", q: "İnternet sitelerinin tutulduğu sunucu alanı.", a: ["barındırma", "hosting"] },
-      { l: "C", q: "Yazılım hatalarını bulup düzeltme süreci (İngilizce).", a: ["debug", "debugging"] },
-      { l: "Ç", q: "Bir ağda veri paketlerinin yönlendirildiği cihaz.", a: ["switch", "anahtar"] },
-      { l: "D", q: "Kayıtların düzenli saklandığı yapı.", a: ["database", "veritabanı"] },
-      { l: "E", q: "Elektronik postanın kısaltması.", a: ["eposta", "e-posta", "mail"] },
-      { l: "F", q: "Ağ trafiğini kurallara göre denetleyen güvenlik sistemi.", a: ["firewall", "güvenlik duvarı"] },
-      { l: "G", q: "Kaynak kodun güncel halini takip eden sürüm sistemi.", a: ["git"] },
-      { l: "Ğ", q: "Türkçede kelime başında bulunmayan yumuşak ünsüz.", a: ["yumuşak g", "ğ"] },
-      { l: "H", q: "Web sayfalarını görüntülediğimiz program.", a: ["browser", "tarayıcı"] },
-      { l: "I", q: "Karanlıkta parlayan gök cismi değil; görüntüyü oluşturan dalga.", a: ["ışık"] },
-      { l: "İ", q: "Büyük harf dönüşümünde 'i' olan Türkçe harf.", a: ["i"] },
-      { l: "J", q: "Veri alışverişinde sık kullanılan hafif metin formatı.", a: ["json"] },
-      { l: "K", q: "Yazı yazmak için kullandığımız giriş aygıtı.", a: ["klavye"] },
-      { l: "L", q: "Yerel alan ağının kısaltması.", a: ["lan"] },
-      { l: "M", q: "Ekrandaki imleci hareket ettiren aygıt.", a: ["mouse", "fare"] },
-      { l: "N", q: "Birbiriyle bağlı cihazların oluşturduğu yapı.", a: ["network", "ağ"] },
-      { l: "O", q: "Donanım ile uygulamalar arasındaki temel yazılım.", a: ["işletim sistemi", "os"] },
-      { l: "Ö", q: "Bir işin adım adım tarif edilmiş hali.", a: ["öncelik", "önerge"] },
-      { l: "P", q: "Ağdaki cihazların sayısal adresi.", a: ["ip", "protokol"] },
-      { l: "R", q: "Geçici çalışma belleği.", a: ["ram"] },
-      { l: "S", q: "Web sitelerinin barındırıldığı güçlü bilgisayar.", a: ["server", "sunucu"] },
-      { l: "Ş", q: "Hesaba girişte kullanılan gizli ifade.", a: ["şifre", "parola"] },
-      { l: "T", q: "Verilerin işlenip anlamlı hale gelmiş biçimi.", a: ["tablo", "telemetri"] },
-      { l: "U", q: "İnternet adreslerinin genel yapısı.", a: ["url"] },
-      { l: "Ü", q: "Bir sistemin kesintisiz çalışma süresi.", a: ["uptime"] },
-      { l: "V", q: "Bilgi teknolojilerinde 'veri'nin karşılığı.", a: ["value", "veri"] },
-      { l: "Y", q: "Eski veriye dönmeyi sağlayan kopya.", a: ["yedek", "backup"] },
-      { l: "Z", q: "Kalan süreyi geri sayan araç.", a: ["zamanlayıcı", "timer"] }
-    ];
-
-    const norm = s => s.trim().toLocaleLowerCase("tr-TR").replaceAll("İ", "i");
-    let state = [], idx = 0, timeLeft = 120, timer = null, active = false;
-
-    const ringEl = document.getElementById("ring");
-    const clueTagEl = document.getElementById("clueTag");
-    const clueEl = document.getElementById("clue");
-    const ansEl = document.getElementById("answer");
-    const timeEl = document.getElementById("time");
-    const okEl = document.getElementById("okCount");
-    const badEl = document.getElementById("badCount");
-    const fbEl = document.getElementById("feedback");
-    const sumEl = document.getElementById("summary");
-
-    function renderRing() {
-      ringEl.innerHTML = "";
-      state.forEach((item, i) => {
-        const d = document.createElement("div");
-        d.className = "letter " + item.status + (active && i === idx ? " active" : "");
-        d.textContent = item.l;
-        ringEl.appendChild(d);
-      });
-    }
-
-    function nextIndex(from) {
-      for (let step = 1; step <= state.length; step++) {
-        const cand = (from + step) % state.length;
-        if (state[cand].status === "pending" || state[cand].status === "pass") return cand;
-      }
-      return -1;
-    }
-
-    function showClue() {
-      const cur = state[idx];
-      clueTagEl.textContent = `${cur.l} harfi (${cur.status === "pass" ? "Pas geçilmişti" : "Yeni soru"})`;
-      clueEl.textContent = cur.q;
-      ansEl.value = "";
-      ansEl.focus();
-      renderRing();
-    }
-
-    function finishGame(reason) {
-      active = false;
-      clearInterval(timer);
-      ansEl.disabled = submitBtn.disabled = passBtn.disabled = true;
-      const ok = state.filter(x => x.status === "ok").length;
-      const bad = state.filter(x => x.status === "bad").length;
-      const left = state.filter(x => x.status !== "ok" && x.status !== "bad").length;
-      sumEl.innerHTML = `<h2>Oyun Bitti (${reason})</h2><p>Doğru: <b>${ok}</b> · Yanlış: <b>${bad}</b> · Cevaplanmayan: <b>${left}</b></p>`;
-      sumEl.classList.add("show");
-      renderRing();
-    }
-
-    function stepTurn(type, val = "") {
-      if (!active) return;
-      const cur = state[idx];
-      if (type === "pass") {
-        cur.status = "pass";
-        fbEl.textContent = `${cur.l} harfi pas geçildi.`;
-      } else {
-        const ok = cur.a.some(x => norm(x) === norm(val));
-        if (ok) {
-          cur.status = "ok";
-          fbEl.textContent = `Doğru! (${cur.a[0]})`;
-        } else {
-          cur.status = "bad";
-          fbEl.textContent = `Yanlış. Doğrusu: ${cur.a[0]}`;
-        }
-      }
-      okEl.textContent = state.filter(x => x.status === "ok").length;
-      badEl.textContent = state.filter(x => x.status === "bad").length;
-
-      const nxt = nextIndex(idx);
-      if (nxt === -1) return finishGame("Tüm harfler tamamlandı");
-      idx = nxt;
-      showClue();
-    }
-
-    document.getElementById("startBtn").onclick = () => {
-      state = BANK.map(x => ({ ...x, status: "pending" }));
-      idx = 0; timeLeft = 120; active = true;
-      sumEl.classList.remove("show");
-      fbEl.textContent = "";
-      okEl.textContent = badEl.textContent = "0";
-      timeEl.textContent = timeLeft;
-      ansEl.disabled = submitBtn.disabled = passBtn.disabled = false;
-      clearInterval(timer);
-      timer = setInterval(() => {
-        timeLeft--;
-        timeEl.textContent = timeLeft;
-        if (timeLeft <= 0) finishGame("Süre doldu");
-      }, 1000);
-      showClue();
-    };
-
-    document.getElementById("submitBtn").onclick = () => {
-      if (!ansEl.value.trim()) return stepTurn("pass");
-      stepTurn("answer", ansEl.value);
-    };
-    document.getElementById("passBtn").onclick = () => stepTurn("pass");
-    ansEl.addEventListener("keydown", e => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        if (!ansEl.value.trim()) stepTurn("pass");
-        else stepTurn("answer", ansEl.value);
-      }
-    });
-
-    state = BANK.map(x => ({ ...x, status: "pending" }));
-    renderRing();
-  </script>
-</body>
-</html>
+      // A
+      { l: "A", cat: "Coğrafya", q: "Türkiye'nin başkenti olan şehir.", a: ["Ankara"] },
+      { l: "A", cat: "Tarih", q: "Anadolu'da kurulan ve başkentliğini Konya'nın yaptığı Türk devleti.", a: ["Anadolu Selçuklu", "Selçuklu"] },
+      { l: "A", cat: "Bilim", q: "Atomun merkezinde bulunan pozitif yüklü parçacık.", a: ["Atom çekirdeği", "Proton"] },
+      // B
+      { l: "B", cat: "Teknoloji", q: "İnternet sitelerinin tutulduğu sunucu alanı (Türkçe karşılığı).", a: ["Barındırma", "Hosting"] },
+      { l: "B", cat: "Edebiyat", q: "İstiklal Marşı'nın şairi Mehmet Akif'in soyadıyla anılan ünlü eseri (kısaca).", a: ["Bülbül"] },
+      { l: "B", cat: "Sanat", q: "Mona Lisa tablosunun ressamı Leonardo da Vinci'nin ülkesi.", a: ["Bireysel değil; İtalya'da doğan sanatçının akımı Rönesans'tır — harfiyle: resim fırçasının kıllarını tutan kısım.", a: ["Boya"] },
+      // C
+      { l: "C", cat: "Genel Kültür", q: "Bir soruya veya bilmeceye verilen karşılık.", a: ["Cevap"] },
+      { l: "C", cat: "Coğrafya", q: "Afrika'nın kuzeyinde yer alan ve dünyanın en büyük sıcak çölü olan yer.", a: ["Cezayir", "Cebelitarık"] },
+      // Ç
+      { l: "Ç", cat: "Genel Kültür", q: "Rize ve Karadeniz ile özdeşleşen, demlenerek içilen sıcak yaprak.", a: ["Çay"] },
+      { l: "Ç", cat: "Tarih", q: "1915'te deniz ve kara savaşlarının yaşandığı boğazımız.", a: ["Çanakkale"] },
+      // D
+      { l: "D", cat: "Coğrafya", q: "Yeryüzündeki en büyük tuzlu su kütlelerinin genel adı.", a: ["Deniz"] },
+      { l: "D", cat: "Spor", q: "Futbolda ceza sahası içinde yapılan kural ihlalinde verilen vuruş.", a: ["Direkt", "Doğrudan serbest vuruş"] },
+      // E
+      { l: "E", cat: "Teknoloji", q: "Elektronik postanın yaygın kısa adı.", a: ["E-posta", "Eposta"] },
+      { l: "E", cat: "Tarih", q: "Antik Mısır'da hiyerogliflerin çözülmesini sağlayan ünlü taş.", a: ["Eski taş değil; Rosetta'nın karşılığı olmayan bu harfte: Mısır'daki piramitlerin bulunduğu bölge.", a: ["Ehram"] },
+      // F
+      { l: "F", cat: "Genel Kültür", q: "Geceleri gemilere yol gösteren kıyı kulesi.", a: ["Fener"] },
+      { l: "F", cat: "Bilim", q: "Işığın kırılması ve merceklerle ilgilenen doğa bilimi.", a: ["Fizik"] },
+      // G
+      { l: "G", cat: "Bilim", q: "Gündüzleri ısı ve ışık kaynağımız olan yıldız.", a: ["Güneş"] },
+      { l: "G", cat: "Coğrafya", q: "Türkiye'nin en uzun nehri.", a: ["Gediz değil; Kızılırmak yerine bu harfte: Anadolu'da doğan akarsu.", a: ["Göksu"] },
+      // Ğ
+      { l: "Ğ", cat: "Edebiyat", q: "Türkçede kelime başında bulunmayan yumuşak ünsüz (adını yazın).", a: ["Yumuşak G", "Ğ"] },
+      // H
+      { l: "H", cat: "Coğrafya", q: "Dünyanın şeklini ve yerlerini çizimle gösteren belge.", a: ["Harita"] },
+      { l: "H", cat: "Sinema", q: "Filmde sahnelerin birleştiril
